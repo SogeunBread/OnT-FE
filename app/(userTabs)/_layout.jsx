@@ -1,3 +1,4 @@
+import WeightRecordsProvider from "@/features/weight/WeightRecordsProvider";
 import HeaderMain from "@/components/header_main";
 import NavigationBar from "@/components/navigation/NavigationBar";
 import { userTabs } from "@/constants/userTabs";
@@ -5,6 +6,7 @@ import { Tabs } from "expo-router";
 
 export default function UserTabsLayout() {
   return (
+      <WeightRecordsProvider>
       <Tabs
         tabBar={(props) => {
           const route = props.state.routes[props.state.index];
@@ -45,5 +47,6 @@ export default function UserTabsLayout() {
           options={{ href: null, headerShown: false }}
         />
       </Tabs>
+      </WeightRecordsProvider>
   );
 }
