@@ -207,5 +207,10 @@ export default function MemberDetailScreen(props) {
     if (from === "chat" && router.canGoBack()) router.back();
     else router.push({ pathname: "/(trainer)/chat/[id]", params: { id: room.id } });
   };
-  return <MemberDetailView {...props} room={room} onBack={goBack} onChat={openChat} />;
+  const openManage = (tool) => router.push({ pathname: "/(trainer)/member-manage", params: { memberId: room.id, tool } });
+  return <MemberDetailView {...props} room={room} onBack={goBack} onChat={openChat}
+    onOpenMealCalendar={() => openManage("meal")}
+    onDistributeRoutine={() => openManage("routine")}
+    onOpenExerciseJournal={() => openManage("journal")}
+    onOpenWeightGraph={() => openManage("weight")} />;
 }

@@ -1,3 +1,7 @@
+import { trainerManageRooms } from "@/constants/trainerManage";
+import TrainerManageProvider from "@/features/trainer-manage/TrainerManageProvider";
+import RoutineProvider from "@/features/trainer-manage/routines/RoutineProvider";
+import JournalProvider from "@/features/trainer-manage/journal/JournalProvider";
 import MemberSettingsProvider from "@/features/user-settings/MemberSettingsProvider";
 import DiscoveryProvider from "@/features/user-home/DiscoveryProvider";
 import { createUserTrainerMeals } from "@/constants/userTrainerMeals";
@@ -31,7 +35,10 @@ export default function RootLayout() {
       <ExerciseProvider>
         <MealRecordsProvider additionalRecords={createUserTrainerMeals()}>
           <UserTrainerProvider>
-            <TrainerChatProvider>
+            <TrainerChatProvider additionalRooms={trainerManageRooms}>
+              <TrainerManageProvider>
+              <RoutineProvider>
+              <JournalProvider>
               <TrainerSettingsProvider>
                 <DiscoveryProvider>
                   <MemberSettingsProvider>
@@ -49,6 +56,9 @@ export default function RootLayout() {
                   </MemberSettingsProvider>
                 </DiscoveryProvider>
               </TrainerSettingsProvider>
+            </JournalProvider>
+              </RoutineProvider>
+              </TrainerManageProvider>
             </TrainerChatProvider>
           </UserTrainerProvider>
         </MealRecordsProvider>
