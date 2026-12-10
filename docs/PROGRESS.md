@@ -1,5 +1,75 @@
 # 진행 상황
 
+## 회원 관리 · 체중 #13 구현 (2026-11-30)
+
+### 개발 화면 캡처 (2026-11-30)
+
+- 로컬 Chrome 390×844 CSS px에서 22개 Figma 대응 상태를 캡처했다.
+  원본 PNG는 Retina 780×1688이며 브라우저 테두리만 제외했다.
+- `/tmp/ont-weight-captures/weight-screenshots-22.zip`에 PNG 22개·노드 매핑 README·
+  HTML 갤러리·전체 보기 이미지를 묶고 22개 이미지 내용을 확인했다. 앱 코드는 변경하지 않았다.
+- 개발 미리보기 상단 닫기 UI와 목업 기준 날짜가 포함되며 모바일 OS 키보드/실기기 캡처는 아니다.
+
+
+### 완료
+
+- `feature/13-manage-weight`에서 원본 Figma 9개 + 추가 13개, 총 22개 노드의
+  상세 디자인·스크린샷·주석을 확인하고 회원 관리의 체중 탭에 연결했다.
+- 기존 Tab/Chip/ButtonSmall/Field/Button/날짜 선택기/ConfirmDialog/회원 헤더·탭을 재사용했다.
+  공통 컴포넌트의 props나 기본 동작은 변경하지 않았다. 트레이너 관리 라우트와 분리했다.
+- 체중·체지방률·골격근량 전환, 단일/두 개/8개/과거 기록 스크롤, 선택 날짜와 요약,
+  핀치 축소·확대 및 웹 Ctrl+휠/+·−, 전체 구간 양끝 날짜, 밀집 시 점 숨김을 구현했다.
+  선택 자체로 스크롤 위치가 바뀌지 않으며 값이 축 범위를 벗어나면 범위를 확장한다.
+- 누락된 지표는 `-`이며 0으로 바꾸지 않는다. 날짜 슬롯을 보존해 앞뒤 유효값을 연결하고,
+  마지막 누락은 `1036:9977` 주석대로 이전 값에서 수평 연결한다. 누락 날짜에는 점이 없다.
+- 오늘 날짜·최근 측정값으로 기록 추가, 빈 입력의 등록 비활성, 선택 항목 공란,
+  입력 포커스·숫자 키보드 설정·작은 화면 스크롤, 상세→수정/삭제 확인을 연결했다.
+  저장/수정/삭제 후 그래프와 요약을 갱신하고 식단/체중 전환 시 상태를 유지한다.
+- 목업은 `constants/weightRecords.js`, 로컬 검증/저장은 `features/weight/state.js`,
+  API 교체 경계는 `WeightRecordsProvider`다. `/component-preview` 상단에서 22개 상태를
+  실제 회원 데이터와 분리해 확인한다. `?weightScenario=history` 등으로 직접 열 수 있다.
+- 날짜 화살표 원본 SVG를 `assets/figma/weight/record-right.svg`에 저장했고,
+  원본/렌더 크기 18×18px와 사용 위치를 확인했다. 그래프는 실제 데이터로 생성한다.
+
+### 그래프 라이브러리 선택
+
+- `d3-shape`를 npm/lockfile에 추가했다(하위 의존성 `d3-path`). 기존 `react-native-svg`로
+  D3의 직선/영역 path를 렌더한다. 별도 네이티브 렌더러나 전체 D3 패키지는 추가하지 않았다.
+- Figma의 오른쪽 축·점선·선택선·그라데이션·누락 구간을 직접 제어하면서 웹/모바일에
+  같은 컴포넌트를 사용할 수 있어 이 화면에 적합하다. 축/터치/스크롤 조립은 직접 관리한다.
+- 대안 `react-native-gifted-charts`는 기본 차트·포인터·스크롤을 빠르게 구성하기 좋지만,
+  현재 RN 버전에서는 gradient 의존성이 더 필요하고 공식 문서는 웹 counterpart도 따로 안내한다.
+- 대안 `Victory Native`는 Skia 기반 제스처/애니메이션에 적합하지만 기존에 없는 Skia와
+  관련 네이티브 의존성이 추가되어 이번 단순 시계열 화면 대비 설정 범위가 크다.
+- 공식 근거: [D3 line](https://d3js.org/d3-shape/line),
+  [SVG 지원](https://github.com/software-mansion/react-native-svg#readme),
+  [Gifted Charts](https://github.com/Abhinandan-Kushwaha/react-native-gifted-charts#readme),
+  [Victory Native 설치](https://nearform.com/open-source/victory-native/docs/getting-started).
+
+### 검증
+
+- 기존 작업 폴더의 일부 `node_modules` 파일이 `dataless`여서 Metro/기존 테스트 읽기가 멈췄다.
+  소스·lockfile을 `/tmp/ont-weight-verify`로 복사하고 독립 `npm ci` 성공 후 Node 22에서 검증했다.
+- `node --test tests/*.test.mjs`: 전체 52개 통과(체중 9개 포함). 날짜 이동/ID 충돌/중복 날짜,
+  입력 오류/선택 항목 null, 단일·빈·큰 값의 축 범위와 목업 날짜 정렬을 검증했다.
+- `npx expo export --platform all --max-workers 2 --output-dir /tmp/ont-weight-final`:
+  최종 웹·Android·iOS 번들 생성 통과. JSX 파싱과 `git diff --check` 통과.
+- Chrome 390×844에서 22개 상태의 렌더링·문구/입력값/등록 활성 차이를 확인했다.
+  그래프·체지방 누락·상세 시트를 시각 확인하고 기록 추가(선택 지표 공란)→저장→수정→삭제와
+  선택 날짜/요약 반영을 확인했다. 웹 키보드 −/+로 축소·확대를 확인했다.
+- 실제 회원 관리에서 식단→체중, 오늘 날짜/최근 값 입력, 등록 후 탭 왕복의 선택 보존을 확인했다.
+  320×640에서 입력 시트·등록 버튼 접근과 날짜 선택기의 미래 날짜 비활성을 확인했다.
+
+### 남은 사항
+
+- 로컬 목업/메모리 상태이며 새로고침 시 초기화된다. API·인증·영구 저장은 미구현이다.
+  날짜당 1건/미래 금지/숫자 입력 정책과 디자인 예시 불일치는 UNCERTAINTY.md에 구분했다.
+- Android/iOS 실기기의 핀치·시트/키보드/Safe Area·하드웨어 뒤로 가기·화면 읽기 도구는 미검증이다.
+  웹 Ctrl+휠 경로는 구현했으며 직접 상호작용 검증은 키보드 확대/축소로 진행했다.
+- 기존 datepicker CSS exports/Browserslist/pointerEvents 경고는 남아 있고 빌드를 막지 않았다.
+  모든 기존 화면 상호작용을 재검증한 것은 아니다. 커밋/푸시는 하지 않았다.
+
+
 ## 회원 설정 #31 구현
 
 ### 완료

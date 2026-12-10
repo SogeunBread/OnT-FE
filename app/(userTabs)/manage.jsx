@@ -5,6 +5,7 @@ import MealRecordDetailSheet from "@/components/meal-record/MealRecordDetailShee
 import { useMealRecords } from "@/components/meal-record/MealRecordsContext";
 import { canRecordMealOnDate } from "@/components/meal-record/meal-record-date";
 import Tab from "@/components/tab";
+import WeightPanel from "@/features/weight/WeightPanel";
 import { format, isValid, parseISO } from "date-fns";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -20,6 +21,7 @@ const CARD_STYLE = { width: "100%", boxShadow: "0px 0px 2px rgba(0,0,0,0.1)" };
 
 export default function UserManageTab() {
   const router = useRouter();
+  const [activeTab, setActiveTab] = useState("meal");
   const { records, today, deleteRecord } = useMealRecords();
   const [selectedRecordId, setSelectedRecordId] = useState(null);
   const selectedRecord = records.find((record) => record.id === selectedRecordId);
@@ -58,14 +60,17 @@ export default function UserManageTab() {
   return (
     <View className="flex-1 bg-white">
       <View className="flex-row">
-        <Tab text="식단" selected style={TAB_STYLE} />
+        <Tab text="식단" selected={activeTab === "meal"} onPress={() => setActiveTab("meal")} textStyle={{ fontFamily: activeTab === "meal" ? "Pretendard-SemiBold" : "Pretendard" }} style={[TAB_STYLE, activeTab !== "meal" && { borderBottomWidth: 1 }]} />
         <Tab
           text="체중"
-          disabled
-          textStyle={{ fontFamily: "Pretendard" }}
-          style={[TAB_STYLE, { borderBottomWidth: 1, opacity: 1 }]}
+          selected={activeTab === "weight"}
+          onPress={() => { closeDetail(); setActiveTab("weight"); }}
+          textStyle={{ fontFamily: activeTab === "weight" ? "Pretendard-SemiBold" : "Pretendard" }}
+          style={[TAB_STYLE, activeTab !== "weight" && { borderBottomWidth: 1 }]}
         />
       </View>
+      <View className="flex-1" style={activeTab !== "weight" ? { display: "none" } : undefined}><WeightPanel /></View>
+      <View className="flex-1" style={activeTab !== "meal" ? { display: "none" } : undefined}>
       <ScrollView
         className="flex-1 bg-white"
         contentContainerStyle={{ paddingBottom: 24 }}
@@ -114,6 +119,7 @@ export default function UserManageTab() {
           ))}
         </View>
       </ScrollView>
+      </View>
       {selectedRecord && (
         <MealRecordDetailSheet
           key={selectedRecord.id}
