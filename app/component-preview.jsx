@@ -1,3 +1,4 @@
+import TrainerManagePreview from "@/features/trainer-manage/TrainerManagePreview";
 import WeightPreview from "@/features/weight/WeightPreview";
 import SettingsPreview from "@/features/user-settings/SettingsPreview";
 import HomePreview from "@/features/user-home/HomePreview";
@@ -93,6 +94,7 @@ export default function ComponentPreview() {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingTop: 16, paddingBottom: 48, gap: 28 }}
       >
+        <Section title="트레이너 회원 관리 · 24개 디자인"><TrainerManagePreview /></Section>
         <Section title="회원 체중 관리 · 22개 디자인"><WeightPreview /></Section>
         <Section title="회원 설정 · 14개 상태"><SettingsPreview /></Section>
         <Section title="회원 홈 · 17개 디자인">
