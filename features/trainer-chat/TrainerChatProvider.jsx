@@ -12,8 +12,8 @@ function messageStamp() {
     time: `${pad(now.getHours())}:${pad(now.getMinutes())}` };
 }
 
-export default function TrainerChatProvider({ children }) {
-  const [rooms, dispatch] = useReducer(trainerChatReducer, trainerChatRooms);
+export default function TrainerChatProvider({ children, additionalRooms = [] }) {
+  const [rooms, dispatch] = useReducer(trainerChatReducer, [...trainerChatRooms, ...additionalRooms.filter(room => !trainerChatRooms.some(existing => existing.id === room.id))]);
   const photoUrls = useRef(new Set());
   useEffect(() => () => {
     if (typeof URL !== "undefined" && typeof URL.revokeObjectURL === "function") {
